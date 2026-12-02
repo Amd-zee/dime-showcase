@@ -1,0 +1,17 @@
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.production.json
+!src/
+!src/**
+src/sample.ts
+!web/
+!web/**
+**/.env*
+**/*.key
+**/*.pem
+**/*.jks
+**/*.keystore
+**/node_modules/**

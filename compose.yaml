@@ -1,0 +1,57 @@
+name: dime-source
+services:
+  postgres:
+    image: postgres:17.12
+    environment:
+      POSTGRES_USER: dime_migrator
+      POSTGRES_PASSWORD: ${LOCAL_POSTGRES_PASSWORD:?Run npm run dev:init}
+      POSTGRES_DB: dime
+    ports: ["127.0.0.1:57732:5432"]
+    volumes: ["showcase-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dime_migrator -d dime"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  auth-init:
+    image: postgres:17.12
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      PGPASSWORD: ${LOCAL_POSTGRES_PASSWORD:?Run npm run dev:init}
+    volumes: ["./.local/auth-bootstrap.sql:/bootstrap.sql:ro"]
+    entrypoint: [psql]
+    command: ["-h", "postgres", "-U", "dime_migrator", "-d", "dime", "-v", "ON_ERROR_STOP=1", "-f", "/bootstrap.sql"]
+  auth:
+    image: supabase/gotrue:v2.197.0
+    depends_on:
+      auth-init: {condition: service_completed_successfully}
+    ports: ["127.0.0.1:57733:9999"]
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://127.0.0.1:57733
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: ${LOCAL_AUTH_DATABASE_URL:?Run npm run dev:init}
+      GOTRUE_SITE_URL: http://127.0.0.1:3400
+      GOTRUE_DISABLE_SIGNUP: "true"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_JWT_SECRET: ${LOCAL_AUTH_JWT_SECRET:?Run npm run dev:init}
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_MFA_ENABLED: "true"
+      GOTRUE_MFA_TOTP_ENROLL_ENABLED: "true"
+      GOTRUE_MFA_TOTP_VERIFY_ENABLED: "true"
+      GOTRUE_RATE_LIMIT_TOKEN_REFRESH: 1000
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9999/health"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  showcase-data:

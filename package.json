@@ -1,0 +1,54 @@
+{
+  "name": "dime-source",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev:init": "node scripts/dev-init.mjs",
+    "build": "tsc",
+    "build:web": "tsc -p web/tsconfig.json && vite build --config web/vite.config.ts",
+    "setup:local": "npm run build && node --env-file=.env.local dist/scripts/setup-local.js",
+    "start:local": "npm run build && npm run build:web && node --env-file=.env.local dist/src/server.js",
+    "dev:web": "vite --config web/vite.config.ts",
+    "seed:sample": "npm run build && node --env-file=.env.local dist/scripts/seed.js",
+    "migrate": "npm run build && node --env-file=.env.local dist/scripts/migrate.js",
+    "typecheck": "tsc --noEmit && tsc -p web/tsconfig.json && tsc -p browser-tests/tsconfig.json",
+    "test": "npm run build && npm run build:web && node --env-file=.env.local --test dist/test/*.test.js",
+    "test:browser": "npm run build && npm run build:web && node --env-file=.env.local node_modules/@playwright/test/cli.js test",
+    "android:sync": "npm run build:web && cap sync android",
+    "android:debug": "npm run android:sync && node scripts/build-android.mjs",
+    "test:android": "node --env-file=.env.local scripts/test-android.mjs",
+    "test:proxy": "node --test test/pages-proxy.test.mjs",
+    "build:pages": "npm run build:web && node scripts/build-pages.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.2",
+    "@capacitor/core": "8.6.2",
+    "@fontsource/dm-sans": "5.3.0",
+    "@fontsource/instrument-serif": "5.3.0",
+    "express": "5.3.0",
+    "lucide-react": "1.73.0",
+    "pg": "8.16.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.2",
+    "@playwright/test": "1.65.1",
+    "@types/express": "5.0.5",
+    "@types/node": "24.10.1",
+    "@types/pg": "8.15.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.8"
+  },
+  "overrides": {
+    "tar": "8.0.2"
+  }
+}
