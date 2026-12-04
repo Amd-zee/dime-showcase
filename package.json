@@ -22,7 +22,11 @@
     "android:debug": "npm run android:sync && node scripts/build-android.mjs",
     "test:android": "node --env-file=.env.local scripts/test-android.mjs",
     "test:proxy": "node --test test/pages-proxy.test.mjs",
-    "build:pages": "npm run build:web && node scripts/build-pages.mjs"
+    "build:pages": "npm run build:web && node scripts/build-pages.mjs",
+    "demo:build": "tsc -p demo/tsconfig.json && vite build --config demo/vite.config.ts",
+    "demo:serve": "node scripts/serve-demo.mjs",
+    "test:demo:unit": "node --test demo/tests/*.test.mjs",
+    "test:demo:browser": "playwright test --config demo/playwright.config.ts"
   },
   "dependencies": {
     "@capacitor/android": "8.6.2",

@@ -18,6 +18,7 @@ Backdated entries recalculate the balance in date order. Unpaid amounts carry ac
 | `android/` | Capacitor bridge, Keystore device identity, navigation/session handling and native tests |
 | `pages/` | Same-origin web API proxy with signed client-IP metadata and exact Origin checks |
 | `test/`, `browser-tests/`, `scripts/` | Tests and portable local setup/build helpers |
+| `demo/` | Static project explanation and separate browser-only Alex/Sam demo |
 | `branding/`, `licenses/` | Original Dime assets and required third-party notices |
 
 The production architecture uses Cloudflare Pages for the web frontend, Railway for the API, and Supabase PostgreSQL/Auth. Android talks directly to the API. This checkout contains no production endpoints, credentials, member identities or private deployment configuration. Running it never falls back to a hosted Dime service.
@@ -25,6 +26,29 @@ The production architecture uses Cloudflare Pages for the web frontend, Railway 
 The two allowed account handles are represented by neutral placeholders, `MemberOne` and `MemberTwo`. Account emails are explicit server configuration; optional `VITE_MEMBER_ONE_NAME` / `VITE_MEMBER_TWO_NAME` set presentation labels at build time. Signup stays closed. Password fallback, duplicate-request protection, stale-edit checks, shared-ledger permissions and revision history remain intact.
 
 Android fingerprint sign-in uses a device-bound Keystore signing key and fresh, single-use server challenges. Logout preserves enrollment but ends the session. Device removal and password reset revoke access. Strong biometric authorization requires a real supported phone. Android Back returns to Overview, and the 60-second away timer excludes foreground reading.
+
+## Open the project page and browser demo
+
+No Docker, account, database or API credentials are needed for this mode:
+
+```sh
+npm ci
+npm run demo:build
+npm run demo:serve
+```
+
+Open **http://127.0.0.1:3440/projects/dime/**. View demo stays on the explanation page; **http://127.0.0.1:3440/projects/dime/demo.html** also opens it directly. Source is in `demo/index.html` and `demo/src/`. The generated `demo/dist/` directory is a static site with relative asset paths, suitable for a future website subdirectory. It is not hosted by this task.
+
+The demo starts as Alex. Switch to Sam, report or backdate an entry, review monthly carryover, edit another member's entry, inspect history and record repayments through the normal form. **Reset demo or refreshing starts over.** Fictional data stays in page memory; data operations make no network requests and use no browser persistence. Assets are bundled locally. The demo reuses the real React interface, styles and pure money helpers, with a separate in-memory ledger adapter. No Supabase, PostgreSQL or Capacitor client is included in its build.
+
+Password login, server-enforced permissions, durable storage, device management and fingerprint verification belong to the full application. The demo account selector is not authentication.
+
+```sh
+npm run test:demo:unit
+npm run test:demo:browser
+```
+
+Browser checks cover desktop and phone widths, account switching, edits/history, reporting, carryover, repayment, reset/refresh, literal text rendering, keyboard access, CSP and zero interaction network requests. Install Playwright Chromium first or select installed Edge as described below. Screenshots in this README are captured from the browser demo with fictional data.
 
 ## Run the full project locally
 
